@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ایڈمن پینل | احسان نیچرل فوڈز</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .login-box {
+      max-width: 420px;
+      margin: 60px auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🌿</span>
+        <span class="brand-title">احسان نیچرل فوڈز — ایڈمن پینل</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">ویب سائٹ دیکھیں</a></li>
+        <li id="logout-nav" style="display:none;">
+          <button class="btn btn-primary btn-sm" onclick="logout()">لاگ آؤٹ</button>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container section">
+    <!-- Login View -->
+    <div id="login-view" class="card login-box">
+      <h2 style="color: var(--primary); margin-bottom: 12px; text-align: center;">ایڈمن لاگ ان</h2>
+      <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+        ڈیمو لاگ ان: یوزرنیم <strong>admin</strong> | پاس ورڈ <strong>admin123</strong>
+      </p>
+      <div id="login-alert" class="alert"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="admin-user">یوزرنیم</label>
+          <input type="text" id="admin-user" required placeholder="admin" />
+        </div>
+        <div class="form-group">
+          <label for="admin-pass">پاس ورڈ</label>
+          <input type="password" id="admin-pass" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-secondary" style="width: 100%;">لاگ ان کریں</button>
+      </form>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard-view" style="display: none;">
+      <div class="admin-tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard', this)">ڈیش بورڈ</button>
+        <button class="tab-btn" onclick="switchTab('products', this)">مصنوعات کا انتظام</button>
+        <button class="tab-btn" onclick="switchTab('orders', this)">آرڈرز کا انتظام</button>
+      </div>
+
+      <!-- Tab 1: Dashboard -->
+      <div id="tab-dashboard" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div>کل آرڈرز</div>
+            <div class="stat-value" id="stat-total-orders">0</div>
+          </div>
+          <div class="stat-card">
+            <div>نئے آرڈرز</div>
+            <div class="stat-value" id="stat-new-orders">0</div>
+          </div>
+          <div class="stat-card">
+            <div>کل مصنوعات</div>
+            <div class="stat-value" id="stat-total-products">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="color: var(--primary); margin-bottom: 14px;">نئے اور حالیہ آرڈرز کی معلومات</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>آرڈر نمبر</th>
+                  <th>کسٹمر</th>
+                  <th>پروڈکٹ</th>
+                  <th>تعداد</th>
+                  <th>کل رقم</th>
+                  <th>اسٹیٹس</th>
+                </tr>
+              </thead>
+              <tbody id="recent-orders-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Products Management -->
+      <div id="tab-products" class="tab-panel">
+        <div class="card" style="margin-bottom: 24px;">
+          <h3 id="product-form-title" style="color: var(--primary); margin-bottom: 14px;">نئی پروڈکٹ شامل کریں</h3>
+          <form id="product-form">
+            <input type="hidden" id="edit-product-id" />
+            <div class="contact-grid">
+              <div class="form-group">
+                <label for="prod-name">پروڈکٹ کا نام</label>
+                <input type="text" id="prod-name" required placeholder="مثال: خالص دیسی گھی" />
+              </div>
+              <div class="form-group">
+                <label for="prod-price">قیمت (روپے)</label>
+                <input type="number" id="prod-price" required placeholder="3200" />
+              </div>
+              <div class="form-group">
+                <label for="prod-unit">وزن / مقدار</label>
+                <input type="text" id="prod-unit" required placeholder="1 کلوگرام" />
+              </div>
+              <div class="form-group">
+                <label for="prod-image">تصویر کا لنک</label>
+                <input type="text" id="prod-image" required value="images/desi-ghee.png" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="prod-desc">تفصیل</label>
+              <textarea id="prod-desc" rows="2" required placeholder="پروڈکٹ کی تفصیل لکھیں"></textarea>
+            </div>
+            <button type="submit" class="btn btn-secondary">محفوظ کریں</button>
+            <button type="button" class="btn btn-primary" onclick="resetProductForm()" style="margin-right: 8px;">منسوخ</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="color: var(--primary); margin-bottom: 14px;">مصنوعات کی فہرست</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>نام</th>
+                  <th>قیمت</th>
+                  <th>وزن</th>
+                  <th>عمل</th>
+                </tr>
+              </thead>
+              <tbody id="admin-products-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Orders Management -->
+      <div id="tab-orders" class="tab-panel">
+        <div class="card">
+          <h3 style="color: var(--primary); margin-bottom: 14px;">تمام آرڈرز</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>آرڈر نمبر</th>
+                  <th>کسٹمر کا نام</th>
+                  <th>فون</th>
+                  <th>پتہ</th>
+                  <th>پروڈکٹ</th>
+                  <th>تعداد</th>
+                  <th>کل رقم</th>
+                  <th>اسٹیٹس اپ ڈیٹ کریں</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    function checkAuth() {
+      const isLoggedIn = localStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === 'true';
+      document.getElementById('login-view').style.display = isLoggedIn ? 'none' : 'block';
+      document.getElementById('dashboard-view').style.display = isLoggedIn ? 'block' : 'none';
+      document.getElementById('logout-nav').style.display = isLoggedIn ? 'block' : 'none';
+      if (isLoggedIn) renderAdminData();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const user = document.getElementById('admin-user').value.trim();
+      const pass = document.getElementById('admin-pass').value.trim();
+      if (user === 'admin' && pass === 'admin123') {
+        localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
+        checkAuth();
+      } else {
+        const alertBox = document.getElementById('login-alert');
+        alertBox.className = 'alert alert-error';
+        alertBox.textContent = 'غلط یوزرنیم یا پاس ورڈ!';
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+      checkAuth();
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function renderAdminData() {
+      const products = getProducts();
+      const orders = getOrders();
+
+      document.getElementById('stat-total-orders').textContent = orders.length;
+      document.getElementById('stat-new-orders').textContent = orders.filter(o => o.status === 'نیا آرڈر').length;
+      document.getElementById('stat-total-products').textContent = products.length;
+
+      document.getElementById('recent-orders-body').innerHTML = orders.slice(0, 5).map(o => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.customerName}</td>
+          <td>${o.productName}</td>
+          <td>${o.quantity}</td>
+          <td>${formatPrice(o.totalPrice)}</td>
+          <td><span class="badge ${o.status === 'نیا آرڈر' ? 'badge-pending' : o.status === 'تصدیق شدہ' ? 'badge-confirmed' : 'badge-delivered'}">${o.status}</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admin-products-body').innerHTML = products.map(p => `
+        <tr>
+          <td>${p.name}</td>
+          <td>${formatPrice(p.price)}</td>
+          <td>${p.unit}</td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="editProduct(${p.id})">ترمیم</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admin-orders-body').innerHTML = orders.map(o => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.customerName}</td>
+          <td>${o.phone}</td>
+          <td>${o.address}</td>
+          <td>${o.productName}</td>
+          <td>${o.quantity}</td>
+          <td>${formatPrice(o.totalPrice)}</td>
+          <td>
+            <select onchange="updateOrderStatus(${o.id}, this.value)">
+              <option value="نیا آرڈر" ${o.status === 'نیا آرڈر' ? 'selected' : ''}>نیا آرڈر</option>
+              <option value="تصدیق شدہ" ${o.status === 'تصدیق شدہ' ? 'selected' : ''}>تصدیق شدہ</option>
+              <option value="مکمل شدہ" ${o.status === 'مکمل شدہ' ? 'selected' : ''}>مکمل شدہ</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('product-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-product-id').value;
+      const products = getProducts();
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        name: document.getElementById('prod-name').value.trim(),
+        price: Number(document.getElementById('prod-price').value),
+        unit: document.getElementById('prod-unit').value.trim(),
+        image: document.getElementById('prod-image').value.trim(),
+        description: document.getElementById('prod-desc').value.trim()
+      };
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === Number(id));
+        if (idx !== -1) products[idx] = item;
+      } else {
+        products.push(item);
+      }
+      saveProducts(products);
+      resetProductForm();
+      renderAdminData();
+    });
+
+    function editProduct(id) {
+      const p = getProducts().find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('edit-product-id').value = p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-price').value = p.price;
+      document.getElementById('prod-unit').value = p.unit;
+      document.getElementById('prod-image').value = p.image;
+      document.getElementById('prod-desc').value = p.description;
+      document.getElementById('product-form-title').textContent = 'پروڈکٹ میں ترمیم کریں';
+    }
+
+    function deleteProduct(id) {
+      const products = getProducts().filter(p => p.id !== id);
+      saveProducts(products);
+      renderAdminData();
+    }
+
+    function resetProductForm() {
+      document.getElementById('product-form').reset();
+      document.getElementById('edit-product-id').value = '';
+      document.getElementById('product-form-title').textContent = 'نئی پروڈکٹ شامل کریں';
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        orders[idx].status = newStatus;
+        saveOrders(orders);
+        renderAdminData();
+      }
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
